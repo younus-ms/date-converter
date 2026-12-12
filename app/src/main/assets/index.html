@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="محوّل تواريخ هجري وقبطي وميلادي يعمل دون إنترنت">
+<title>محوّل التواريخ: هجري • قبطي • ميلادي</title>
+<style>
+:root{
+  --bg:#f2ece0; --paper:#fffdf8; --ink:#1d2a24; --muted:#6d6659; --line:#e0d6c2;
+  --hijri:#0f6b4f; --coptic:#9a2f2f; --greg:#1f4e79; --deep:#2f4a3d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  background-image:linear-gradient(180deg,#f8f3e8 0%,#efe8d8 100%);
+  background-attachment:fixed;
+  color:var(--ink);
+  font-family:"Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+  font-size:16px;line-height:1.65;
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 40px}
+
+.masthead{text-align:center;padding:4px 0 18px}
+.masthead .rule{height:3px;width:72px;margin:0 auto 12px;border-radius:2px;
+  background:linear-gradient(90deg,var(--hijri),var(--coptic),var(--greg))}
+.masthead h1{font-size:clamp(1.6rem,5vw,2.1rem);margin:0 0 4px;font-weight:700;letter-spacing:0}
+.masthead .sub{margin:0;color:var(--muted);font-size:.95rem}
+
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;
+  padding:16px;margin-bottom:16px;box-shadow:0 1px 2px rgba(30,42,36,.05)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.card h2{font-size:1.05rem;margin:0;font-weight:700}
+
+.chip{display:inline-block;background:#efe7d6;color:#4a4235;border-radius:999px;
+  padding:3px 14px;font-size:.9rem;font-weight:700}
+
+.today-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{border:1px solid var(--line);border-top:3px solid var(--line);border-radius:10px;
+  padding:10px 12px;background:#fff}
+.tile-h{border-top-color:var(--hijri)}
+.tile-c{border-top-color:var(--coptic)}
+.tile-g{border-top-color:var(--greg)}
+.tile .k{display:block;font-size:.78rem;color:var(--muted);margin-bottom:2px}
+.tile .v{display:block;font-size:1.02rem;font-weight:700;line-height:1.4}
+
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.panel{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+.panel h3{margin:0 0 10px;font-size:.98rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.panel-h .dot{background:var(--hijri)}
+.panel-c .dot{background:var(--coptic)}
+.panel-g .dot{background:var(--greg)}
+.fields{display:grid;grid-template-columns:0.9fr 1.5fr 1fr;gap:8px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f span{font-size:.75rem;color:var(--muted)}
+select,input{font-family:inherit;font-size:1rem;padding:8px 6px;border:1px solid #d8cdb8;
+  border-radius:8px;background:#fffdf8;color:var(--ink);width:100%;min-width:0;appearance:none}
+select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' fill='none' stroke='%236d6659' stroke-width='1.6' stroke-linecap='round'/></svg>");
+  background-repeat:no-repeat;background-position:left 9px center;padding-left:24px}
+input[type=number]{text-align:center}
+select:focus,input:focus{outline:2px solid #cfe3d8;outline-offset:1px;border-color:#9dbfae}
+.hint{margin:8px 0 0;font-size:.78rem;color:var(--muted)}
+
+.result{margin-top:14px;border-top:1px dashed var(--line);padding-top:14px;text-align:center}
+.result-weekday{margin-bottom:6px}
+.result-main{font-size:1.05rem;font-weight:700;line-height:1.9}
+.result-main span{white-space:nowrap}
+.result-main i{font-style:normal;color:#b6ab94;margin:0 8px}
+.result-sub{font-size:.8rem;color:var(--muted);margin-top:4px}
+
+.err{display:none;margin:10px 0 0;font-size:.85rem;color:#8a1f1f;background:#fbeaea;
+  border:1px solid #f0cccc;border-radius:8px;padding:8px 10px}
+.err.show{display:block}
+
+.btn{font-family:inherit;font-size:.85rem;padding:7px 16px;border-radius:9px;border:1px solid var(--deep);
+  background:var(--deep);color:#fff;cursor:pointer}
+.btn:hover{background:#3c5c4b}
+
+.seg{display:inline-flex;border:1px solid #d8cdb8;border-radius:10px;overflow:hidden;background:#fff}
+.seg button{border:0;background:transparent;font-family:inherit;font-size:.85rem;padding:7px 13px;
+  cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--deep);color:#fff}
+
+.caption{margin:0 0 8px;font-size:.85rem;color:var(--muted)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:520px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+thead th{background:#f3ecdd;font-weight:700;font-size:.82rem;color:#4a4235}
+tbody tr:nth-child(even){background:#faf6ec}
+tbody tr.is-today{background:#e8f2ed;font-weight:700}
+tbody td.num{font-variant-numeric:tabular-nums}
+
+.notes{margin:0;padding-inline-start:18px;font-size:.9rem;color:#3b4a42}
+.notes li{margin-bottom:9px}
+.notes strong{color:var(--ink)}
+.notes code{font-family:inherit;background:#f3ecdd;border-radius:4px;padding:0 4px}
+
+footer{text-align:center;color:var(--muted);font-size:.78rem;margin-top:6px;line-height:1.7}
+
+@media (max-width:760px){
+  .wrap{padding:14px 12px 30px}
+  table{min-width:0}
+  th,td{white-space:normal;padding:7px 6px;font-size:.8rem}
+  th:nth-child(4),td:nth-child(4){display:none}
+  .result-main{line-height:2}
+  .cols{grid-template-columns:1fr}
+  .today-grid{grid-template-columns:1fr}
+  .tile{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .tile .k{margin:0;font-size:.8rem}
+  .tile .v{text-align:left;font-size:1rem}
+  .result-main{font-size:1rem}
+  .card{padding:14px}
+  .fields{grid-template-columns:0.9fr 1.4fr 1fr}
+}
+@media (max-width:360px){
+  .fields{grid-template-columns:1fr 1fr;gap:8px}
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="rule"></div>
+    <h1>محوّل التواريخ</h1>
+    <p class="sub">هجري • قبطي • ميلادي — يعمل دون إنترنت</p>
+  </header>
+
+  <section class="card" aria-labelledby="today-h">
+    <div class="card-head">
+      <h2 id="today-h">اليوم</h2>
+      <span class="chip" id="today-weekday">—</span>
+    </div>
+    <div class="today-grid">
+      <div class="tile tile-h"><span class="k">هجري</span><span class="v" id="today-hijri">—</span></div>
+      <div class="tile tile-c"><span class="k">قبطي</span><span class="v" id="today-coptic">—</span></div>
+      <div class="tile tile-g"><span class="k">ميلادي</span><span class="v" id="today-greg">—</span></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="conv-h">
+    <div class="card-head">
+      <h2 id="conv-h">تحويل تاريخ</h2>
+      <button type="button" class="btn" id="btn-today">اليوم</button>
+    </div>
+
+    <div class="cols">
+      <div class="panel panel-h">
+        <h3><span class="dot"></span>هجري</h3>
+        <div class="fields">
+          <label class="f"><span>اليوم</span><select id="h-day"></select></label>
+          <label class="f"><span>الشهر</span><select id="h-month"></select></label>
+          <label class="f"><span>السنة</span><input id="h-year" type="number" inputmode="numeric" min="1" max="3000"></label>
+        </div>
+        <p class="hint" id="h-hint">—</p>
+      </div>
+
+      <div class="panel panel-c">
+        <h3><span class="dot"></span>قبطي</h3>
+        <div class="fields">
+          <label class="f"><span>اليوم</span><select id="c-day"></select></label>
+          <label class="f"><span>الشهر</span><select id="c-month"></select></label>
+          <label class="f"><span>السنة</span><input id="c-year" type="number" inputmode="numeric" min="1" max="3000"></label>
+        </div>
+        <p class="hint" id="c-hint">—</p>
+      </div>
+
+      <div class="panel panel-g">
+        <h3><span class="dot"></span>ميلادي</h3>
+        <div class="fields">
+          <label class="f"><span>اليوم</span><select id="g-day"></select></label>
+          <label class="f"><span>الشهر</span><select id="g-month"></select></label>
+          <label class="f"><span>السنة</span><input id="g-year" type="number" inputmode="numeric" min="1" max="3000"></label>
+        </div>
+        <p class="hint" id="g-hint">—</p>
+      </div>
+    </div>
+
+    <p class="err" id="err" role="alert"></p>
+
+    <div class="result" aria-live="polite">
+      <div class="result-weekday"><span class="chip" id="sum-weekday">—</span></div>
+      <div class="result-main" id="sum-line">—</div>
+      <div class="result-sub" id="engine-note">—</div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="ty-h">
+    <div class="card-head">
+      <h2 id="ty-h">جدول السنة</h2>
+      <div class="controls">
+        <div class="seg" id="ty-tabs">
+          <button type="button" data-kind="coptic" class="on">شهور قبطية</button>
+          <button type="button" data-kind="hijri">شهور هجرية</button>
+        </div>
+      </div>
+    </div>
+    <div class="fields" style="grid-template-columns:minmax(120px,180px)">
+      <label class="f"><span>السنة الميلادية</span><input id="ty-year" type="number" inputmode="numeric" min="1500" max="2200"></label>
+    </div>
+    <p class="caption" id="ty-caption">—</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th id="ty-th1">الشهر القبطي</th>
+            <th>يبدأ (ميلادي)</th>
+            <th>ينتهي (ميلادي)</th>
+            <th>عدد الأيام</th>
+            <th id="ty-th5">أول الشهر بالهجري</th>
+          </tr>
+        </thead>
+        <tbody id="ty-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="m-h">
+    <div class="card-head">
+      <h2 id="m-h">الطريقة</h2>
+      <div class="seg" id="seg-method">
+        <button type="button" data-method="umalqura" class="on">أم القرى</button>
+        <button type="button" data-method="tabular">حساب جدولي</button>
+      </div>
+    </div>
+    <ul class="notes">
+      <li><strong>الهجري:</strong> يُحسب بتقويم <strong>أم القرى</strong> المعتمد في السعودية للسنوات 1366–1500هـ (1946–2077م)، وخارج هذا المدى بالتقويم الإسلامي الحسابي الجدولي (دورة 30 سنة).</li>
+      <li><strong>تنبيه:</strong> التاريخ الهجري قد يختلف بيوم واحد — وأحياناً يومين — عن الرؤية المحلية في مصر أو غيرها، لأن بداية الشهر الهجري تُعلَن بالرؤية لا بالحساب. اعتمد التطبيق تقويم أم القرى لأنه منشور ومحسوب، وليس رؤية محلية.</li>
+      <li><strong>القبطي:</strong> 12 شهراً من 30 يوماً، ثم شهر النسئ (5 أيام، و6 في السنة الكبيسة). السنة القبطية كبيسة إذا كان باقي قسمتها على 4 يساوي 3، ولذلك يقع أول توت في 11 سبتمبر، أو في 12 سبتمبر من السنة التي تسبق سنة ميلادية كبيسة.</li>
+      <li><strong>الميلادي:</strong> التقويم الغريغوري بترتيبه الحالي (والتواريخ قبل 1582م محسوبة ترجيحياً).</li>
+      <li><strong>المدى:</strong> من 1500م إلى 2200م. اسم اليوم يُحسب من رقم اليوم المتصل (Julian Day Number) فيظهر واحداً في التقويمات الثلاثة.</li>
+    </ul>
+  </section>
+
+  <footer>
+    محوّل تواريخ يعمل دون إنترنت — لا يرسل شيئاً ولا يحتاج خادماً.<br>
+    استُلهم من «التوفيقات الإلهامية في مقارنة التواريخ الهجرية بالسنين القبطية»، والحساب مبني على قواعد التقويمات لا على جداول الكتاب.
+  </footer>
+
+</div>
+<script>
+// Umm al-Qura month lengths, 1366-1500 AH (1620 months). '1' = 30 days, '0' = 29 days.
+// Source: published Umm al-Qura calendar month lengths (hijri-converter 2.3.1 MONTH_STARTS),
+// cross-checked against official Saudi announcements and a second dataset (moment-hijri).
+// 1366 AH is the first year whose start coincides with the arithmetical calendar, so the
+// hand-over to the tabular reckoning before/after this span has no gap or repeat.
+const UA_FIRST_JDN = 2432150;
+const UA_FIRST_YEAR = 1366;
+const UA_YEAR_COUNT = 135;
+const UA_LENS =
+  "101010101010101010101010101010101011101010110110101010101010101001010111010101001011010101010101" +
+  "101010110011101010100110010011101010100101011011101010101010010101010101101010101010101101001010" +
+  "101101100101010110101010101010101010101100101110110010101011001010101011011010101010101010101011" +
+  "101010110100101010101011001010101011101000101011101010100110101101001010101110100101010110101010" +
+  "101010110101010101010110110100101011010101001010111010100101011101010010011011101001001101101010" +
+  "101010101101010101010101101010100101101101010010101110101001010110110100100110111010010011011011" +
+  "001001011101010100101101101010100101101011010100101011101010010101101101010010111101001000111101" +
+  "100100011101101010010101101101001010101101011010010101101101001010110110100100111011010010011011" +
+  "011001010101011010101001011101010100101101101010010101101100101010101101010101010101101100101001" +
+  "101110010010101110101001010111010100101011011010010101011010101010101011010110010101011101001001" +
+  "011101100100101110101010010110110101001010110110101001010110110100101010111010010101011100101010" +
+  "011101010101001101011010100101011101010010011011101001001101110100100110110101010011010110101010" +
+  "101010101101010010110110101001010111010100100111101010010101101101001010101101010101001101101100" +
+  "100110101110010010110110101010010110101101001010110110100101010111010010010111011001001011011100" +
+  "100101101101010010101101011001010101011011010010101101101001001101110100100110110110010011010111" +
+  "001010101011010101001011011010100101011101010010101101101001010101101011001010101101100101001101" +
+  "110010010101110101001010111010100101011011001010101011010101010101010110110010010111";
+
+/* ================= Core calendar engine =================
+   Every calendar converts to and from the Julian Day Number (JDN), an integer
+   day count. One JDN = one civil day, so round trips are exact by construction. */
+
+var COPTIC_EPOCH = 1825030;   /* JDN of 1 Tout 1 AM  = 29 August 284 (Julian) */
+var ISLAMIC_EPOCH = 1948440;  /* JDN of 1 Muharram 1 AH (tabular) = 16 July 622 (Julian) */
+
+/* ---------- Gregorian (proleptic) ---------- */
+function gregorianToJDN(y, m, d) {
+  var a = Math.floor((14 - m) / 12), yy = y + 4800 - a, mm = m + 12 * a - 3;
+  return d + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4)
+       - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045;
+}
+function jdnToGregorian(j) {
+  var a = j + 32044, b = Math.floor((4 * a + 3) / 146097), c = a - Math.floor(146097 * b / 4);
+  var d = Math.floor((4 * c + 3) / 1461), e = c - Math.floor(1461 * d / 4), m = Math.floor((5 * e + 2) / 153);
+  return { year: 100 * b + d - 4800 + Math.floor(m / 10),
+           month: m + 3 - 12 * Math.floor(m / 10),
+           day: e - Math.floor((153 * m + 2) / 5) + 1 };
+}
+/* ---------- Julian (used only for epoch cross-checks) ---------- */
+function julianToJDN(y, m, d) {
+  var a = Math.floor((14 - m) / 12), yy = y + 4800 - a, mm = m + 12 * a - 3;
+  return d + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) - 32083;
+}
+function jdnToJulian(j) {
+  var c = j + 32082, d = Math.floor((4 * c + 3) / 1461), e = c - Math.floor(1461 * d / 4), m = Math.floor((5 * e + 2) / 153);
+  return { year: d - 4800 + Math.floor(m / 10), month: m + 3 - 12 * Math.floor(m / 10),
+           day: e - Math.floor((153 * m + 2) / 5) + 1 };
+}
+function isGregLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+var GREG_MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+function gregDaysInMonth(y, m) { return (m === 2 && isGregLeap(y)) ? 29 : GREG_MONTH_DAYS[m - 1]; }
+
+/* ---------- Coptic (Anno Martyrum) ----------
+   12 months of 30 days + a short 13th month (النسئ) of 5 days, 6 in leap years.
+   Coptic year Y is leap when Y mod 4 = 3, which keeps 1 Tout on 29 August (Julian). */
+function isCopticLeap(y) { return ((y % 4) + 4) % 4 === 3; }
+function copticToJDN(y, m, d) { return COPTIC_EPOCH + 365 * (y - 1) + Math.floor(y / 4) + 30 * (m - 1) + d - 1; }
+function copticDaysInMonth(y, m) { return m < 13 ? 30 : (isCopticLeap(y) ? 6 : 5); }
+function jdnToCoptic(j) {
+  var y = Math.floor((4 * (j - COPTIC_EPOCH) + 1463) / 1461);
+  while (copticToJDN(y, 1, 1) > j) y--;
+  while (copticToJDN(y + 1, 1, 1) <= j) y++;
+  var doy = j - copticToJDN(y, 1, 1), m = Math.floor(doy / 30) + 1;
+  return { year: y, month: m, day: doy - 30 * (m - 1) + 1 };
+}
+
+/* ---------- Tabular (arithmetical) Islamic calendar ----------
+   30-year cycle with 11 leap years (2,5,7,10,13,16,18,21,24,26,29); months
+   alternate 30/29 days. Deterministic, but only an approximation of sighting. */
+function tabularToJDN(y, m, d) {
+  return ISLAMIC_EPOCH + 354 * (y - 1) + Math.floor((3 + 11 * y) / 30)
+       + Math.ceil(29.5 * (m - 1)) + d - 1;
+}
+function jdnToTabular(j) {
+  var y = Math.floor((30 * (j - ISLAMIC_EPOCH) + 10646) / 10631), m = 1;
+  while (tabularToJDN(y, 1, 1) > j) y--;
+  while (tabularToJDN(y + 1, 1, 1) <= j) y++;
+  while (m < 12 && tabularToJDN(y, m + 1, 1) <= j) m++;
+  return { year: y, month: m, day: j - tabularToJDN(y, m, 1) + 1 };
+}
+
+/* ---------- Umm al-Qura (month lengths 1365-1500 AH) ---------- */
+var UA_STARTS = (function () {
+  var a = new Float64Array(UA_YEAR_COUNT * 12 + 1), j = UA_FIRST_JDN;
+  a[0] = j;
+  for (var i = 0; i < UA_LENS.length; i++) { j += 29 + (UA_LENS.charCodeAt(i) === 49 ? 1 : 0); a[i + 1] = j; }
+  return a;
+})();
+var UA_FIRST_DAY = UA_STARTS[0];
+var UA_LAST_DAY = UA_STARTS[UA_STARTS.length - 1] - 1;
+function uaToJDN(y, m, d) {
+  var i = (y - UA_FIRST_YEAR) * 12 + (m - 1);
+  if (i < 0 || i >= UA_STARTS.length - 1) return null;
+  return UA_STARTS[i] + d - 1;
+}
+function jdnToUA(j) {
+  if (j < UA_FIRST_DAY || j > UA_LAST_DAY) return null;
+  var lo = 0, hi = UA_STARTS.length - 2, mid;
+  while (lo < hi) { mid = (lo + hi + 1) >> 1; if (UA_STARTS[mid] <= j) lo = mid; else hi = mid - 1; }
+  return { year: UA_FIRST_YEAR + Math.floor(lo / 12), month: lo % 12 + 1, day: j - UA_STARTS[lo] + 1 };
+}
+
+/* ---------- Hijri: engine switch ---------- */
+var hijriMethod = 'umalqura';   /* 'umalqura' | 'tabular' */
+function hijriToJDN(y, m, d) {
+  if (hijriMethod === 'umalqura') { var j = uaToJDN(y, m, d); if (j !== null) return j; }
+  return tabularToJDN(y, m, d);
+}
+function jdnToHijri(j) {
+  if (hijriMethod === 'umalqura') { var r = jdnToUA(j); if (r) return r; }
+  return jdnToTabular(j);
+}
+function hijriEngineUsed(j) {
+  return (hijriMethod === 'umalqura' && jdnToUA(j)) ? 'umalqura' : 'tabular';
+}
+function hijriDaysInMonth(y, m) {
+  if (hijriMethod === 'umalqura') {
+    var i = (y - UA_FIRST_YEAR) * 12 + (m - 1);
+    if (i >= 0 && i < UA_STARTS.length - 1) return UA_STARTS[i + 1] - UA_STARTS[i];
+  }
+  if (m < 12) return tabularToJDN(y, m + 1, 1) - tabularToJDN(y, m, 1);
+  return tabularToJDN(y + 1, 1, 1) - tabularToJDN(y, 12, 1);
+}
+
+/* ---------- Names and formatting ---------- */
+var WEEKDAYS = ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];
+function weekdayName(j) { return WEEKDAYS[((j % 7) + 7) % 7]; }
+
+var HIJRI_MONTHS = ['محرّم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة',
+                    'رجب', 'شعبان', 'رمضان', 'شوّال', 'ذو القعدة', 'ذو الحجة'];
+var COPTIC_MONTHS = ['توت', 'بابه', 'هاتور', 'كيهك', 'طوبة', 'أمشير', 'برمهات', 'برمودة',
+                     'بشنس', 'بؤونة', 'أبيب', 'مسرى', 'النسئ'];
+var GREG_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس',
+                   'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+function formatHijri(o) { return o.day + ' ' + HIJRI_MONTHS[o.month - 1] + ' ' + o.year + ' هـ'; }
+function formatCoptic(o) { return o.day + ' ' + COPTIC_MONTHS[o.month - 1] + ' ' + o.year + ' ق.ش'; }
+function formatGreg(o) { return o.day + ' ' + GREG_MONTHS[o.month - 1] + ' ' + o.year + ' م'; }
+
+/* ================= UI ================= */
+(function () {
+  'use strict';
+
+  function el(id) { return document.getElementById(id); }
+
+  var now = new Date();
+  var TODAY_JDN = gregorianToJDN(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  var WIN_LO = gregorianToJDN(1500, 1, 1);
+  var WIN_HI = gregorianToJDN(2200, 12, 31);
+  var current = TODAY_JDN;
+
+  var PANELS = [
+    { p: 'h', label: 'الهجري', months: 12, names: HIJRI_MONTHS,
+      from: function (j) { return jdnToHijri(j); },
+      to: function (y, m, d) { return hijriToJDN(y, m, d); },
+      days: function (y, m) { return hijriDaysInMonth(y, m); } },
+    { p: 'c', label: 'القبطي', months: 13, names: COPTIC_MONTHS,
+      from: function (j) { return jdnToCoptic(j); },
+      to: function (y, m, d) { return copticToJDN(y, m, d); },
+      days: function (y, m) { return copticDaysInMonth(y, m); } },
+    { p: 'g', label: 'الميلادي', months: 12, names: GREG_MONTHS,
+      from: function (j) { return jdnToGregorian(j); },
+      to: function (y, m, d) { return gregorianToJDN(y, m, d); },
+      days: function (y, m) { return gregDaysInMonth(y, m); } }
+  ];
+
+  function fill(sel, count, selected, names) {
+    var frag = document.createDocumentFragment(), i, o;
+    for (i = 1; i <= count; i++) {
+      o = document.createElement('option');
+      o.value = String(i);
+      o.textContent = names ? names[i - 1] : String(i);
+      frag.appendChild(o);
+    }
+    sel.textContent = '';
+    sel.appendChild(frag);
+    sel.value = String(selected);
+  }
+
+  function syncPanel(panel, jdn, origin) {
+    var o = panel.from(jdn);
+    var dim = panel.days(o.year, o.month);
+    el(panel.p + '-hint').textContent = 'هذا الشهر ' + dim + ' يوماً';
+    if (origin === panel) return;
+    el(panel.p + '-year').value = o.year;
+    fill(el(panel.p + '-month'), panel.months, o.month, panel.names);
+    fill(el(panel.p + '-day'), dim, o.day, null);
+  }
+
+  function refreshDayList(panel) {
+    var y = parseInt(el(panel.p + '-year').value, 10);
+    var m = parseInt(el(panel.p + '-month').value, 10);
+    if (!isFinite(y) || y < 1 || !isFinite(m) || m < 1 || m > panel.months) return;
+    var dim = panel.days(y, m);
+    var daySel = el(panel.p + '-day');
+    var cur = parseInt(daySel.value, 10) || 1;
+    if (daySel.options.length !== dim) fill(daySel, dim, Math.min(cur, dim), null);
+    else if (cur > dim) daySel.value = String(dim);
+  }
+
+  function readPanel(panel) {
+    var d = parseInt(el(panel.p + '-day').value, 10);
+    var m = parseInt(el(panel.p + '-month').value, 10);
+    var y = parseInt(el(panel.p + '-year').value, 10);
+    if (!isFinite(y) || y < 1) return { error: 'أدخل سنة صحيحة في التقويم ' + panel.label };
+    if (!isFinite(m) || m < 1 || m > panel.months) return { error: 'اختر شهراً صحيحاً' };
+    var dim = panel.days(y, m);
+    if (!isFinite(d) || d < 1 || d > dim) {
+      return { error: panel.names[m - 1] + ' ' + y + ' فيه ' + dim + ' يوماً فقط، فلا يوجد يوم ' + (isFinite(d) ? d : '') + ' فيه.' };
+    }
+    var j = panel.to(y, m, d);
+    if (j < WIN_LO || j > WIN_HI) return { error: 'التاريخ خارج المدى المدعوم (1500م – 2200م).' };
+    return { jdn: j };
+  }
+
+  function showError(msg) {
+    var e = el('err');
+    e.textContent = msg || '';
+    if (msg) e.classList.add('show'); else e.classList.remove('show');
+  }
+
+  function handle(panel, reportErrors) {
+    var r = readPanel(panel);
+    if (r.error) { if (reportErrors) showError(r.error); return; }
+    showError('');
+    current = r.jdn;
+    render();
+  }
+
+  function render() {
+    PANELS.forEach(function (p) { syncPanel(p, current); });
+
+    var h = jdnToHijri(current), c = jdnToCoptic(current), g = jdnToGregorian(current);
+    el('sum-weekday').textContent = weekdayName(current);
+    var line = el('sum-line');
+    line.textContent = '';
+    [formatHijri(h), formatGreg(g), formatCoptic(c)].forEach(function (txt, i) {
+      if (i) { var sep = document.createElement('i'); sep.textContent = ' = '; line.appendChild(sep); }
+      var sp = document.createElement('span');
+      sp.textContent = txt;
+      line.appendChild(sp);
+    });
+
+    var used = hijriEngineUsed(current);
+    el('engine-note').textContent = hijriMethod === 'umalqura'
+      ? (used === 'umalqura'
+          ? 'الهجري: تقويم أم القرى'
+          : 'الهجري: الحساب الجدولي — خارج مدى بيانات أم القرى (1366–1500هـ)')
+      : 'الهجري: الحساب الإسلامي الجدولي (دورة 30 سنة)';
+
+    el('today-weekday').textContent = weekdayName(TODAY_JDN);
+    el('today-hijri').textContent = formatHijri(jdnToHijri(TODAY_JDN));
+    el('today-coptic').textContent = formatCoptic(jdnToCoptic(TODAY_JDN));
+    el('today-greg').textContent = formatGreg(jdnToGregorian(TODAY_JDN));
+  }
+
+  /* ---------- year table ---------- */
+  var tyKind = 'coptic';
+
+  function shortGreg(j) {
+    var g = jdnToGregorian(j);
+    return g.day + ' ' + GREG_MONTHS[g.month - 1] + ' ' + g.year;
+  }
+
+  function renderYearTable() {
+    var y = parseInt(el('ty-year').value, 10);
+    var body = el('ty-body');
+    body.textContent = '';
+    if (!isFinite(y) || y < 1500 || y > 2200) {
+      el('ty-caption').textContent = 'اختر سنة ميلادية بين 1500 و2200.';
+      return;
+    }
+    var rows = [], m, s, len, guard;
+
+    if (tyKind === 'coptic') {
+      var cy = y - 283;
+      el('ty-th1').textContent = 'الشهر القبطي';
+      el('ty-th5').textContent = 'أول الشهر بالهجري';
+      el('ty-caption').textContent = 'السنة القبطية ' + cy + ' (أولها في سبتمبر ' + y + ')';
+      for (m = 1; m <= 13; m++) {
+        s = copticToJDN(cy, m, 1);
+        len = copticDaysInMonth(cy, m);
+        rows.push([COPTIC_MONTHS[m - 1] + ' ' + cy, shortGreg(s), shortGreg(s + len - 1),
+                   len, formatHijri(jdnToHijri(s)), s <= TODAY_JDN && TODAY_JDN < s + len]);
+      }
+    } else {
+      el('ty-th1').textContent = 'الشهر الهجري';
+      el('ty-th5').textContent = 'أول الشهر بالقبطي';
+      el('ty-caption').textContent = 'الشهور الهجرية التي تبدأ في سنة ' + y + ' الميلادية';
+      var start = gregorianToJDN(y, 1, 1), end = gregorianToJDN(y + 1, 1, 1) - 1;
+      var h0 = jdnToHijri(start), hy = h0.year, hm = h0.month;
+      for (guard = 0; guard < 16; guard++) {
+        s = hijriToJDN(hy, hm, 1);
+        if (s > end) break;
+        if (s >= start) {
+          len = hijriDaysInMonth(hy, hm);
+          rows.push([HIJRI_MONTHS[hm - 1] + ' ' + hy, shortGreg(s), shortGreg(s + len - 1),
+                     len, formatCoptic(jdnToCoptic(s)), s <= TODAY_JDN && TODAY_JDN < s + len]);
+        }
+        hm++; if (hm > 12) { hm = 1; hy++; }
+      }
+    }
+
+    rows.forEach(function (r) {
+      var tr = document.createElement('tr');
+      if (r[5]) tr.className = 'is-today';
+      for (var i = 0; i < 5; i++) {
+        var td = document.createElement('td');
+        td.textContent = String(r[i]);
+        if (i === 3) td.className = 'num';
+        tr.appendChild(td);
+      }
+      body.appendChild(tr);
+    });
+  }
+
+  /* ---------- wiring ---------- */
+  PANELS.forEach(function (p) {
+    fill(el(p.p + '-month'), p.months, 1, p.names);
+    fill(el(p.p + '-day'), 1, 1, null);
+    el(p.p + '-month').addEventListener('change', function () { refreshDayList(p); handle(p, true); });
+    el(p.p + '-year').addEventListener('input', function () { refreshDayList(p); handle(p, false); });
+    el(p.p + '-year').addEventListener('change', function () { refreshDayList(p); handle(p, true); });
+    el(p.p + '-day').addEventListener('change', function () { handle(p, true); });
+  });
+
+  el('btn-today').addEventListener('click', function () {
+    current = TODAY_JDN;
+    showError('');
+    render();
+  });
+
+  el('ty-year').value = String(now.getFullYear());
+  el('ty-year').addEventListener('input', renderYearTable);
+  el('ty-year').addEventListener('change', renderYearTable);
+
+  el('ty-tabs').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    tyKind = b.getAttribute('data-kind');
+    Array.prototype.forEach.call(this.querySelectorAll('button'), function (x) {
+      x.classList.toggle('on', x === b);
+    });
+    renderYearTable();
+  });
+
+  el('seg-method').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    hijriMethod = b.getAttribute('data-method');
+    Array.prototype.forEach.call(this.querySelectorAll('button'), function (x) {
+      x.classList.toggle('on', x === b);
+    });
+    showError('');
+    render();
+  });
+
+  render();
+  renderYearTable();
+})();
+
+</script>
+</body>
+</html>

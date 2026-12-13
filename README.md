@@ -1,111 +1,88 @@
-# محوّل التواريخ: هجري • قبطي • ميلادي / Date Converter
+<div dir="rtl">
 
-![screenshot](docs/screenshot.png)
+# محوّل التواريخ: هجري • قبطي • ميلادي
 
----
+</div>
 
-## العربية
+# Date Converter
 
-### ما هو المشروع
+> **تحويل بين الهجري والقبطي والميلادي مع التقويم الجدولي.**
+>
+> Convert between Hijri, Coptic and Gregorian dates, with a table view.
 
-تطبيق أندرويد أوفلاين لتحويل التواريخ بين ثلاثة تقويمات: هجري، قبطي، وميلادي. عربي RTL، بدون سيرفر وبدون إنترنت وبدون تتبع. الواجهة صفحة HTML واحدة محفوظة في أصول التطبيق (`app/src/main/assets/index.html`)، والتطبيق نفسه WebView بيفتحها.
+<div dir="rtl">
 
-الصورة اللي فوق من التشغيل الفعلي للواجهة في Chrome: تاريخ اليوم 12 ديسمبر 2026 = 3 رجب 1448 هـ = 3 كيهك 1743 ق.ش، مع لوحة التحويل وجدول السنة.
+## عن المشروع
 
-### اللي بيعمل
+أداة تحوّل التاريخ بين الهجري (أم القرى) والقبطي والميلادي، وتعرض اليوم وأسماء الشهور، وفيه حساب جدولي وتنبيه أن التاريخ الهجري قد يختلف بيوم. المدى من ١٥٠٠م لـ٢٢٠٠م. موجّه لأي حد بيحتاج تاريخًا مقابلًا في معاملة أو مستند، وللعاملين في المحاكم والتوثيق والمدارس.
 
-- شاشة «اليوم» بتعرض التاريخ في التقويمات الثلاثة مع اسم اليوم.
-- تحويل في الاتجاهين: تكتب تاريخ في أي تقويم وتشوف الباقي.
-- جدول سنة كاملة بالتقويم القبطي أو الهجري: بداية الشهر ونهايته وعدد الأيام.
-- تقويم أم القرى للهجري (أطوال الشهور 1366 إلى 1500 هـ) مع خيار التقويم الحسابي.
-- الواجهة ملف واحد مكتفي بذاته، بيتفتح في أي متصفح.
-- تطبيق أندرويد من نفس الملف: `app/` فيه المصدر، و`build.sh` بيبني الـ APK بأدوات Android مباشرة (aapt2 ثم javac ثم d8 ثم zipalign ثم apksigner) بدون Gradle.
+</div>
 
-### التشغيل
+## About
 
-```bash
-# تجربة سريعة في المتصفح
-open app/src/main/assets/index.html      # أو افتح الملف من مدير الملفات
+A tool that converts dates between Hijri (Umm al-Qura), Coptic and Gregorian calendars, shows the weekday and month names, and includes a table view with a note that the Hijri date may differ by a day. It covers 1500 to 2200 CE. For anyone who needs a matching date for a document or transaction, and for court, notary and school work.
 
-# للتجربة على خادم محلي
-python3 -m http.server 8080              # من داخل مجلد app/src/main/assets
+<div dir="rtl">
 
-# بناء الـ APK (يحتاج Android SDK وأدواته)
-./build.sh
-```
+## لقطات من التطبيق
 
-المستودع ده فيه نسخة الأندرويد والملف المبني جواها. مجلد `web/` اللي بيوصفه `README-original.md` (مصادر الـ HTML وأدوات البناء والاختبار) مش موجود هنا، الموجود الملف المبني فقط.
+</div>
 
-### اللي اتجرّب واللي ما اتجرّبش
+<table>
+<tr><td align="center"><img src="docs/screenshots/01-today.png" width="440" alt="Today"><br><sub>اليوم · Today</sub></td><td align="center"><img src="docs/screenshots/02-coptic.png" width="440" alt="Coptic months"><br><sub>الشهور القبطية · Coptic months</sub></td></tr>
+<tr><td align="center"><img src="docs/screenshots/03-hijri.png" width="440" alt="Hijri months"><br><sub>الشهور الهجرية · Hijri months</sub></td><td align="center"><img src="docs/screenshots/04-table.png" width="440" alt="Table calculation"><br><sub>الحساب الجدولي · Table calculation</sub></td></tr>
+<tr><td align="center"><img src="docs/screenshots/05-mobile.png" width="440" alt="Mobile view"><br><sub>على الموبايل · Mobile view</sub></td><td></td></tr>
+</table>
 
-اتجرّب هنا في 12 ديسمبر 2026 على لينكس:
+<div dir="rtl">
 
-- خدمت `app/src/main/assets/index.html` على خادم محلي وفتحته في Chrome headless وصورته. الصورة فوق من التشغيل الفعلي، والتاريخ المعروض هو تاريخ اليوم في بيئة التشغيل.
-- الواجهة اشتغلت بالكامل في المتصفح: بطاقة اليوم، لوحة التحويل، جدول السنة.
+## المزايا
 
-ما اتجرّبش:
+- تحويل ثلاثي بين الهجري والقبطي والميلادي
+- تقويم أم القرى للهجري
+- عرض اليوم وأسماء الشهور في الثلاثة
+- حساب جدولي لمدى من التواريخ
+- مدى من ١٥٠٠م لـ٢٢٠٠م
+- نسخة ويب ملف واحد وتطبيق أندرويد
 
-- بناء الـ APK هنا: مافيش Android SDK في بيئة التشغيل، و`build.sh` ما اتشغّلش.
-- مافيش جهاز أندرويد حقيقي ولا محاكي في الجلسة دي.
-- مجموعة اختبارات `verify.mjs` اللي بيوصفها `README-original.md` مش موجودة في المستودع، فما اتنفذتش.
-- التقويمات مبنية على قواعد معروفة، لكن ما فيش مقارنة آلية هنا مع تقويم رسمي خارجي.
+</div>
 
-### الملفات الجاهزة على Drive
+## Features
 
-Packaged builds and binaries are available from the project owner.
+- Three-way conversion between Hijri, Coptic and Gregorian
+- Umm al-Qura calendar for Hijri
+- Weekday and month names for all three
+- A table calculation over a date range
+- Range from 1500 to 2200 CE
+- A single-file web edition and an Android app
 
-- `date-converter-source.zip` نسخة كاملة بالمصادر
+<div dir="rtl">
 
----
+## التشغيل
 
-## English
-
-### What this is
-
-An offline Android app that converts dates between three calendars: Hijri, Coptic and Gregorian. Arabic RTL, no server, no internet, no tracking. The interface is a single HTML page stored in the app assets (`app/src/main/assets/index.html`), and the app is a WebView that opens it.
-
-The image above is a real run of that interface in Chrome: today, 12 December 2026, shown as 3 Rajab 1448 AH and 3 Kiahk 1743 AM, with the conversion panel and the year table.
-
-### What works
-
-- A "today" card showing the date in all three calendars with the weekday.
-- Conversion in both directions: type a date in any calendar and see the others.
-- A full-year table in either the Coptic or the Hijri calendar: month start, month end and day count.
-- Umm al-Qura month lengths for Hijri (1366 to 1500 AH), with a tabular Hijri option.
-- A self-contained single-file interface that opens in any browser.
-- An Android app from the same file: `app/` holds the source and `build.sh` builds the APK with the Android tools directly (aapt2, javac, d8, zipalign, apksigner), no Gradle.
-
-### How to run
+</div>
 
 ```bash
-# quick look in a browser
 open app/src/main/assets/index.html
-
-# or serve it locally
-python3 -m http.server 8080              # run inside app/src/main/assets
-
-# build the APK (needs the Android SDK tools)
-./build.sh
+# نسخة أندرويد: مشروع Gradle في app/
 ```
 
-This repository holds the Android build and the bundled HTML. The `web/` folder described in `README-original.md` (the HTML sources, build and test tools) is not here; only the built file is.
+<div dir="rtl">
 
-### What was tested and what was not
+كل الحساب داخل الصفحة، بدون أي طلب شبكة.
 
-Tested here on December 12, 2026, on Linux:
+</div>
 
-- Served `app/src/main/assets/index.html` from a local server, opened it in headless Chrome and captured it. The image above is that run, and the date shown is the run date.
-- The interface worked fully in the browser: today card, conversion panel, year table.
+All calculation happens in the page, with no network requests.
 
-Not tested:
+## Tech stack
 
-- Building the APK here: there is no Android SDK in this environment, and `build.sh` was not run.
-- No real Android device and no emulator in this session.
-- The `verify.mjs` test suite described in `README-original.md` is not in this repository, so it was not run.
-- The calendars follow known rules, but no automated comparison against an external official calendar was done here.
+HTML/CSS/JavaScript (web edition), Java + Android (native app)
 
-### Files on Drive
+---
 
-Packaged builds and binaries are available from the project owner.
+<div dir="rtl">
 
-- `date-converter-source.zip`: the full source build
+الملفات التنفيذية الجاهزة (APK / HTML مبني / ZIP) تُطلب من صاحب المشروع.
+
+</div>

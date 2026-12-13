@@ -52,7 +52,7 @@ python3 -m http.server 8080              # من داخل مجلد app/src/main/a
 
 ### الملفات الجاهزة على Drive
 
-https://drive.google.com/drive/folders/1B4wK5UuJG3Q_nv2DCJ_2Ba9elFYNXczj
+Packaged builds and binaries are available from the project owner.
 
 - `date-converter-source.zip` نسخة كاملة بالمصادر
 
@@ -106,6 +106,6 @@ Not tested:
 
 ### Files on Drive
 
-https://drive.google.com/drive/folders/1B4wK5UuJG3Q_nv2DCJ_2Ba9elFYNXczj
+Packaged builds and binaries are available from the project owner.
 
 - `date-converter-source.zip`: the full source build
